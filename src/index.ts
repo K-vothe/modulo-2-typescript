@@ -2,8 +2,8 @@ import type { Product } from "./models/product.js";
 import type { Customer } from "./models/customer.js";
 import { PaymentMethod, type Order, type OrderItem } from "./models/order.js";
 import type { ServiceResponse } from "./types/response.js";
-import { findProductById, updateStock } from "./services/product.service.js";
 import { calculateOrderTotal } from "./services/order.service.js";
+import { findProductById, updateStock, getAvailableProducts, hasStock, getCatalogResponse } from "./services/product.service.js";
 
 const products: Product[] = [
   { id: 1, name: "Laptop", price: 2800000, stock: 5, available: true },
@@ -24,9 +24,19 @@ if (!laptop || !mouse) {
   throw new Error("No fue posible construir el pedido");
 }
 
+const laptopQuantity = 1;
+const mouseQuantity = 2;
+
+if (!hasStock(laptop, laptopQuantity)) {
+  throw new Error(`Stock insuficiente para ${laptop.name}`);
+}
+if (!hasStock(mouse, mouseQuantity)) {
+  throw new Error(`Stock insuficiente para ${mouse.name}`);
+}
+
 const items: OrderItem[] = [
-  { productId: laptop.id, productName: laptop.name, unitPrice: laptop.price, quantity: 1 },
-  { productId: mouse.id, productName: mouse.name, unitPrice: mouse.price, quantity: 2 }
+  { productId: laptop.id, productName: laptop.name, unitPrice: laptop.price, quantity: laptopQuantity },
+  { productId: mouse.id, productName: mouse.name, unitPrice: mouse.price, quantity: mouseQuantity }
 ];
 
 const order: Order = {
@@ -44,5 +54,19 @@ const response: ServiceResponse<Order> = {
   data: order
 };
 
+type Identifier = number | string;
+
+function describeIdentifier(id: Identifier): string {
+  if (typeof id === 'number') {
+    return `El identificador es numérico y su valor es ${id}`;
+  } else {
+    return `El identificador es una cadena de texto: ${id}`;
+  }
+}
+
 console.dir(response, { depth: null });
 console.log("Stock laptop luego de vender 1 unidad:", updateStock(laptop, 1).stock);
+console.log("Productos disponibles:", getAvailableProducts(products));
+console.log("Respuesta de catálogo:", getCatalogResponse(products));
+console.log(describeIdentifier(42));
+console.log(describeIdentifier("xyz-789"));

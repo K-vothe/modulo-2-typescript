@@ -1,4 +1,5 @@
 import type { Product } from "../models/product.js";
+import type { ServiceResponse } from "../types/response.js";
 
 export function findProductById(products: Product[], id: number): Product | undefined {
   return products.find((product) => product.id === id);
@@ -17,4 +18,23 @@ export function updateStock(product: Product, quantity: number): Product {
 
 export function hasStock(product: Product, quantity: number): boolean {
   return quantity > 0 && quantity <= product.stock;
+}
+
+export function getAvailableProducts(products: Product[]): Product[] {
+  return products.filter(product => product.available);
+}
+
+export function searchProducts(products: Product[], term: string): Product[] {
+  const searchTerm = term.toLowerCase();
+  return products.filter(product => 
+    product.name.toLowerCase().includes(searchTerm)
+  );
+}
+
+export function getCatalogResponse(products: Product[]): ServiceResponse<Product[]> {
+  return {
+    success: true,
+    message: 'Catálogo obtenido exitosamente',
+    data: products,
+  };
 }
